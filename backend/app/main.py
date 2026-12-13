@@ -7,8 +7,10 @@ from fastapi import Depends
 
 from app.api.health import router as health_router
 from app.api.users import router as users_router
+from app.routers import resume
 
 app = FastAPI(title="CareerLens AI")
+app.include_router(resume.router)
 
 app.add_middleware(
     CORSMiddleware,

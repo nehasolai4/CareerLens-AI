@@ -1,9 +1,13 @@
 
+import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "../context/AuthContext";
+import ResumeUpload from "./ResumeUpload";
 
 export default function Dashboard() {
     const { session } = useAuth();
+
+    const [showResume, setShowResume] = useState(false);
 
     async function handleLogout() {
         const { error } = await supabase.auth.signOut();
@@ -11,6 +15,21 @@ export default function Dashboard() {
         if (error) {
             console.error("Logout failed:", error.message);
         }
+    }
+
+    if (showResume) {
+        return (
+            <div>
+                <button
+                    onClick={() => setShowResume(false)}
+                    className="m-4 text-blue-400"
+                >
+                    ← Back to Dashboard
+                </button>
+
+                <ResumeUpload />
+            </div>
+        );
     }
 
     return (
@@ -45,17 +64,31 @@ export default function Dashboard() {
                 </div>
 
                 <div className="mt-8 grid gap-5 md:grid-cols-3">
+
                     {["Resume Analysis", "Skill Gap Analysis", "Interview Preparation"].map((feature) => (
                         <div
                             key={feature}
-                            className="rounded-xl border border-slate-800 bg-slate-900 p-6"
+                            onClick={() => {
+                                if (feature === "Resume Analysis") {
+                                    setShowResume(true);
+                                }
+                            }}
+                            className={`rounded-xl border border-slate-800 bg-slate-900 p-6 ${
+                                feature === "Resume Analysis"
+                                    ? "cursor-pointer hover:border-blue-500 transition"
+                                    : ""
+                            }`}
                         >
                             <h3 className="font-semibold">{feature}</h3>
+
                             <p className="mt-2 text-sm text-slate-400">
-                                Coming soon
+                                {feature === "Resume Analysis"
+                                    ? "Upload and analyze your resume"
+                                    : "Coming soon"}
                             </p>
                         </div>
                     ))}
+
                 </div>
 
             </div>
